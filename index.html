@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CINORA — Plateforme de Découverte et de Gestion de Films</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo/cinora-logo.svg">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Barre de navigation principale -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="#home" class="brand" data-nav="home" aria-label="CINORA">
+        <img src="assets/logo/cinora-logo.svg" alt="CINORA" class="brand-logo">
+      </a>
+
+      <nav class="nav-links" id="nav-links">
+        <a href="#home" data-nav="home" data-i18n="nav_home" class="nav-link active">Accueil</a>
+        <a href="#catalogue" data-nav="catalogue" data-i18n="nav_catalogue" class="nav-link">Catalogue</a>
+        <a href="#categories" data-nav="categories" data-i18n="nav_categories" class="nav-link">Catégories</a>
+        <a href="#favorites" data-nav="favorites" data-i18n="nav_favorites" class="nav-link" data-auth-only>Mes favoris</a>
+        <a href="#dashboard" data-nav="dashboard" data-i18n="nav_dashboard" class="nav-link nav-admin" data-admin-only hidden>Dashboard Admin</a>
+      </nav>
+
+      <div class="nav-actions">
+        <input type="search" id="nav-search" class="nav-search" placeholder="Rechercher un film..." data-i18n-placeholder="search_placeholder" aria-label="Rechercher">
+
+        <select id="lang-select" class="lang-select" aria-label="Langue">
+          <option value="fr">FR</option>
+          <option value="en">EN</option>
+          <option value="ar">AR</option>
+        </select>
+
+        <button type="button" id="theme-toggle" class="icon-btn" title="Mode sombre / clair" aria-label="Changer le thème">🌙</button>
+
+        <div id="auth-area" class="auth-area">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-go-login" data-nav="login" data-i18n="btn_login">Connexion</button>
+        </div>
+
+        <button type="button" id="menu-toggle" class="icon-btn menu-toggle" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenu principal avec sections dynamiques -->
+  <main id="app-main">
+    <!-- SECTION 1 : ACCUEIL -->
+    <section id="section-home" class="page-section active">
+      <div id="hero-banner" class="hero">
+        <div class="hero-overlay"></div>
+        <div class="hero-content container">
+          <span class="hero-badge" data-i18n="hero_badge">Film à la une</span>
+          <h1 id="hero-title" class="hero-title">Dune: Part Two</h1>
+          <div id="hero-meta" class="hero-meta"></div>
+          <p id="hero-desc" class="hero-desc"></p>
+          <div class="hero-buttons">
+            <button type="button" class="btn btn-primary" id="hero-details-btn" data-i18n="btn_details">Voir les détails</button>
+            <button type="button" class="btn btn-secondary" id="hero-fav-btn" data-i18n="btn_add_fav">+ Ajouter aux favoris</button>
+          </div>
+          <div id="hero-dots" class="hero-dots" aria-label="Films mis en avant"></div>
+        </div>
+      </div>
+
+      <div class="container home-rows">
+        <div class="movie-row">
+          <div class="row-header">
+            <h2 data-i18n="sec_popular">Films populaires</h2>
+            <a href="#catalogue" data-nav="catalogue" class="row-link" data-i18n="see_all">Tout voir →</a>
+          </div>
+          <div id="row-popular" class="cards-scroll"></div>
+        </div>
+
+        <div class="movie-row">
+          <div class="row-header">
+            <h2 data-i18n="sec_recent">Nouveautés</h2>
+            <a href="#catalogue" data-nav="catalogue" class="row-link" data-i18n="see_all">Tout voir →</a>
+          </div>
+          <div id="row-recent" class="cards-scroll"></div>
+        </div>
+
+        <div class="movie-row">
+          <div class="row-header">
+            <h2 data-i18n="sec_top_rated">Films les mieux notés</h2>
+            <a href="#catalogue" data-nav="catalogue" class="row-link" data-i18n="see_all">Tout voir →</a>
+          </div>
+          <div id="row-top-rated" class="cards-scroll"></div>
+        </div>
+
+        <div class="movie-row">
+          <div class="row-header">
+            <h2 data-i18n="sec_by_category">Films par catégories</h2>
+            <div id="home-cat-pills" class="cat-pills"></div>
+          </div>
+          <div id="row-by-category" class="cards-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2 : CATALOGUE -->
+    <section id="section-catalogue" class="page-section container">
+      <div class="section-head">
+        <h1 data-i18n="catalogue_title">Catalogue des films</h1>
+        <span id="catalogue-count" class="muted"></span>
+      </div>
+
+      <div class="filter-bar">
+        <input type="search" id="cat-search" class="input" placeholder="Rechercher par titre ou réalisateur..." data-i18n-placeholder="search_catalogue">
+        <select id="cat-filter-genre" class="select" aria-label="Filtrer par genre"></select>
+        <select id="cat-filter-year" class="select" aria-label="Filtrer par année"></select>
+        <select id="cat-sort" class="select" aria-label="Trier les films">
+          <option value="rating-desc" data-i18n="sort_rating_desc">Note (décroissant)</option>
+          <option value="rating-asc" data-i18n="sort_rating_asc">Note (croissant)</option>
+          <option value="year-desc" data-i18n="sort_year_desc">Année (récent)</option>
+          <option value="year-asc" data-i18n="sort_year_asc">Année (ancien)</option>
+          <option value="title-asc" data-i18n="sort_title_asc">Titre (A → Z)</option>
+        </select>
+        <button type="button" id="cat-reset-btn" class="btn btn-secondary" data-i18n="btn_reset">Réinitialiser</button>
+      </div>
+
+      <div id="catalogue-grid" class="cards-grid"></div>
+    </section>
+
+    <!-- SECTION 3 : CATÉGORIES / GENRES -->
+    <section id="section-categories" class="page-section container">
+      <div class="section-head">
+        <h1 data-i18n="categories_title">Catégories & Genres</h1>
+        <p class="muted" data-i18n="categories_subtitle">Choisissez un genre pour explorer les films correspondants.</p>
+      </div>
+      <div id="categories-grid" class="categories-grid"></div>
+    </section>
+
+    <!-- SECTION 4 : MES FAVORIS -->
+    <section id="section-favorites" class="page-section container">
+      <div class="section-head">
+        <h1 data-i18n="favorites_title">Mes favoris</h1>
+        <span id="favorites-count" class="muted"></span>
+      </div>
+      <div id="favorites-guest-notice" class="empty-state" hidden>
+        <p data-i18n="fav_login_required">Connectez-vous pour gérer vos films favoris.</p>
+        <button type="button" class="btn btn-primary" data-nav="login" data-i18n="btn_login">Connexion</button>
+      </div>
+      <div id="favorites-content">
+        <div id="favorites-grid" class="cards-grid fav-cards"></div>
+        <div class="panel mt-lg">
+          <div class="panel-header">
+            <h2 data-i18n="fav_table_title">Gestion détaillée de mes favoris</h2>
+          </div>
+          <div id="favorites-crud-host"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 : CONNEXION -->
+    <section id="section-login" class="page-section container">
+      <div class="login-card">
+        <img src="assets/logo/cinora-logo.svg" alt="CINORA" class="login-logo">
+        <h1 data-i18n="login_title">Connexion à CINORA</h1>
+        <p class="muted" data-i18n="login_subtitle">Accédez à vos favoris ou à l'espace administrateur.</p>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email" data-i18n="label_email">Adresse email</label>
+            <input type="email" id="login-email" class="input" placeholder="exemple@app.com" required>
+            <small class="error-msg" id="login-email-error"></small>
+          </div>
+          <div class="form-group">
+            <label for="login-password" data-i18n="label_password">Mot de passe</label>
+            <input type="password" id="login-password" class="input" placeholder="••••••" required>
+            <small class="error-msg" id="login-password-error"></small>
+          </div>
+          <p class="error-msg" id="login-global-error"></p>
+          <button type="submit" class="btn btn-primary btn-block" data-i18n="btn_login">Connexion</button>
+        </form>
+
+        <div class="demo-accounts">
+          <p class="muted small" data-i18n="demo_accounts_title">Comptes de démonstration :</p>
+          <div class="demo-btns">
+            <button type="button" class="btn btn-secondary btn-sm" id="fill-admin">Admin (admin@app.com)</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="fill-user">User (user@app.com)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6 : DASHBOARD ADMIN -->
+    <section id="section-dashboard" class="page-section container">
+      <div class="admin-layout">
+        <aside class="admin-sidebar">
+          <h3 class="sidebar-title" data-i18n="admin_space">Espace Admin</h3>
+          <button type="button" class="sidebar-btn active" data-admin-tab="overview" data-i18n="tab_overview">Tableau de bord</button>
+          <button type="button" class="sidebar-btn" data-admin-tab="films" data-i18n="tab_films">Films</button>
+          <button type="button" class="sidebar-btn" data-admin-tab="directors" data-i18n="tab_directors">Réalisateurs</button>
+          <button type="button" class="sidebar-btn" data-admin-tab="users" data-i18n="tab_users">Utilisateurs</button>
+          <button type="button" class="sidebar-btn" data-admin-tab="categories" data-i18n="tab_categories">Catégories</button>
+          <button type="button" class="sidebar-btn" data-admin-tab="favorites" data-i18n="tab_favorites">Favoris</button>
+          <hr class="sidebar-divider">
+          <button type="button" class="sidebar-btn danger" id="btn-reset-data" data-i18n="btn_reset_data">Réinitialiser les données</button>
+        </aside>
+
+        <div class="admin-content">
+          <!-- Onglet Vue d'ensemble -->
+          <div id="admin-tab-overview" class="admin-tab active">
+            <div class="section-head">
+              <h1 data-i18n="dashboard_title">Dashboard Administrateur</h1>
+              <div class="dash-filters">
+                <select id="dash-period" class="select" aria-label="Période">
+                  <option value="all" data-i18n="period_all">Toute l'année</option>
+                  <option value="day" data-i18n="period_day">Jour</option>
+                  <option value="week" data-i18n="period_week">Semaine</option>
+                  <option value="month" data-i18n="period_month">Mois</option>
+                  <option value="year" data-i18n="period_year">Année</option>
+                </select>
+                <select id="dash-category" class="select" aria-label="Catégorie"></select>
+              </div>
+            </div>
+
+            <!-- 6 Cartes statistiques -->
+            <div id="kpi-grid" class="kpi-grid"></div>
+
+            <!-- 5 Graphiques Chart.js -->
+            <div class="charts-grid">
+              <div class="chart-card">
+                <h3 data-i18n="chart_pie">Répartition des films par genre (Pie)</h3>
+                <div class="chart-wrap"><canvas id="chart-pie"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3 data-i18n="chart_donut">Répartition des favoris (Donut)</h3>
+                <div class="chart-wrap"><canvas id="chart-donut"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3 data-i18n="chart_bar">Films par catégorie (Bar)</h3>
+                <div class="chart-wrap"><canvas id="chart-bar"></canvas></div>
+              </div>
+              <div class="chart-card">
+                <h3 data-i18n="chart_line">Évolution des films ajoutés (Line)</h3>
+                <div class="chart-wrap"><canvas id="chart-line"></canvas></div>
+              </div>
+              <div class="chart-card chart-wide">
+                <h3 data-i18n="chart_area">Évolution des statistiques (Area)</h3>
+                <div class="chart-wrap"><canvas id="chart-area"></canvas></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Onglets CRUD (rendus dynamiquement par JS) -->
+          <div id="admin-tab-films" class="admin-tab"></div>
+          <div id="admin-tab-directors" class="admin-tab"></div>
+          <div id="admin-tab-users" class="admin-tab"></div>
+          <div id="admin-tab-categories" class="admin-tab"></div>
+          <div id="admin-tab-favorites" class="admin-tab"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pied de page -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <img src="assets/logo/cinora-logo.svg" alt="CINORA" class="footer-logo">
+      <p class="muted small" data-i18n="footer_text">CINORA — Projet universitaire </p>
+    </div>
+  </footer>
+
+  <!-- Modale générique (détails film, formulaires CRUD, confirmations) -->
+  <div id="modal-backdrop" class="modal-backdrop" hidden>
+    <div id="modal-box" class="modal-box" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button type="button" id="modal-close" class="icon-btn" aria-label="Fermer">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Notifications Toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts : ordre de chargement logique -->
+  <script src="js/vendor/chart.umd.min.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/films.js"></script>
+  <script src="js/favorites.js"></script>
+  <script src="js/directors.js"></script>
+  <script src="js/users.js"></script>
+  <script src="js/categories.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
